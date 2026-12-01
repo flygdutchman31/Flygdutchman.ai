@@ -107,16 +107,21 @@ export function startHero() {
   let running = true;
   let raf = 0;
 
+  // Re-measured every frame; see intro.ts for why the resize event alone is not enough on iOS.
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas!.clientWidth;
-    h = canvas!.clientHeight;
+    const cw = canvas!.clientWidth, ch = canvas!.clientHeight;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    if (!cw || !ch || (cw === w && ch === h && d === dpr)) return;
+    dpr = d;
+    w = cw;
+    h = ch;
     canvas!.width = Math.round(w * dpr);
     canvas!.height = Math.round(h * dpr);
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   function frame(ms: number) {
+    resize();
     const t = ms / 1000;
     px += (tx - px) * 0.05;
     py += (ty - py) * 0.05;
