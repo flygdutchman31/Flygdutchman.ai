@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { BaseError, erc721Abi, formatEther, parseEther, type Address } from "viem";
 import { agentBountyBoardAbi, agentBountyBoardBytecode } from "./abi/AgentBountyBoard";
@@ -7,6 +7,7 @@ import { agentIdForDeploy, boardAddress, chain, explorer, isMainnet, publicClien
 import { useWallet, type Wallet } from "./wallet";
 import { AccountModal, WalletModal } from "./WalletModal";
 import { ShipMark } from "./walletIcons";
+import { sfx } from "./sound";
 
 const walletSlot = document.getElementById("wallet-slot");
 const heroStats = document.getElementById("hero-stats");
@@ -119,6 +120,20 @@ export default function App() {
     const t = setInterval(refresh, 15000);
     return () => clearInterval(t);
   }, [refresh]);
+
+  // Sound cues for wallet and transaction events.
+  const prevAccount = useRef(account);
+  useEffect(() => {
+    if (account && !prevAccount.current) sfx.success();
+    prevAccount.current = account;
+  }, [account]);
+  useEffect(() => {
+    if (wallet.modalOpen || accountOpen) sfx.open();
+  }, [wallet.modalOpen, accountOpen]);
+  useEffect(() => {
+    if (notice?.kind === "err") sfx.error();
+    else if (notice?.text.endsWith("done.")) sfx.success();
+  }, [notice]);
 
   // Every write goes through the user's wallet, which shows the full transaction for confirmation.
   async function send(label: string, request: () => Promise<`0x${string}`>) {

@@ -68,6 +68,16 @@ code { font-family: var(--mono); background: var(--panel-2); padding: 2px 6px; b
 .top-nav a { color: var(--muted); }
 .top-nav a:hover { color: var(--text); }
 .wallet-slot { min-height: 40px; display: flex; align-items: center; margin-left: 8px; }
+.top .sound-toggle {
+  width: 40px; height: 40px; padding: 0; margin-left: 18px; border-radius: 50%;
+  background: rgba(18, 13, 6, 0.4); color: var(--text); border: 1px solid var(--line-strong); box-shadow: none;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.top .sound-toggle:hover:not(:disabled) { color: var(--gold-2); border-color: var(--gold); box-shadow: none; transform: none; }
+.sound-toggle .x { display: none; }
+.sound-toggle.off { color: var(--muted); }
+.sound-toggle.off .w { display: none; }
+.sound-toggle.off .x { display: inline; }
 
 /* ---------- Buttons ---------- */
 button, .btn {
@@ -340,7 +350,7 @@ footer > .muted { grid-column: 1 / -1; font-size: 12.5px; }
   aside { position: static; }
   .steps, .facts { grid-template-columns: 1fr; }
   .top-nav { display: none; }
-  .wallet-slot { margin-left: auto; }
+  .top .sound-toggle { margin-left: auto; }
 }
 @media (max-width: 560px) {
   .brand { font-size: 13px; letter-spacing: 2px; }
