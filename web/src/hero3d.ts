@@ -76,6 +76,18 @@ function buildRipples(): [number, number, number][] {
   return out;
 }
 
+// Elliptical dotted water patch around the hull: [x, z, edgeFade].
+function buildWater(): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  const RX = 26, RZ = 10, step = 0.95;
+  for (let z = -RZ; z <= RZ; z += step)
+    for (let x = -RX; x <= RX; x += step) {
+      const d = (x / RX) ** 2 + (z / RZ) ** 2;
+      if (d < 1) out.push([x, z, Math.min(1, (1 - d) * 1.8)]);
+    }
+  return out;
+}
+
 export function startHero() {
   const canvas = document.getElementById("bnb3d") as HTMLCanvasElement | null;
   const top = document.getElementById("top");
@@ -86,6 +98,7 @@ export function startHero() {
 
   const { pts, edge } = buildLogo();
   const ripples = buildRipples();
+  const water = buildWater();
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let w = 0, h = 0, dpr = 1;
@@ -134,13 +147,31 @@ export function startHero() {
       return [cx + x1 * scale * p, gy - WATERLINE * scale + y1 * scale * p, z2, p] as const;
     };
 
-    // Soft moonlight under the hull
-    const glow = c.createRadialGradient(cx, gy, 0, cx, gy, scale * 26);
-    glow.addColorStop(0, "rgba(255,226,170,0.22)");
-    glow.addColorStop(1, "rgba(255,226,170,0)");
+    // Bright blue water under the hull: an elliptical glow whose edge fades into the gold pool.
+    const pool = c.createRadialGradient(cx, gy, 0, cx, gy, scale * 30);
+    pool.addColorStop(0, "rgba(110,214,255,0.55)");
+    pool.addColorStop(0.45, "rgba(60,170,245,0.3)");
+    pool.addColorStop(1, "rgba(40,140,230,0)");
+    c.save();
+    c.translate(cx, gy);
+    c.scale(1, 0.3);
+    c.translate(-cx, -gy);
     c.globalAlpha = 1;
-    c.fillStyle = glow;
-    c.fillRect(cx - scale * 30, gy - scale * 14, scale * 60, scale * 28);
+    c.globalCompositeOperation = "screen";
+    c.fillStyle = pool;
+    c.fillRect(cx - scale * 32, gy - scale * 32, scale * 64, scale * 64);
+    c.restore();
+
+    // Dotted water surface with moving crests
+    for (const [x, z, edgeFade] of water) {
+      const hgt = wave(x, z, t);
+      const [sx, sy, , p] = project(x, WATERLINE + hgt, z);
+      const crest = Math.max(0, -hgt / WAVE_A);
+      c.globalAlpha = edgeFade * (0.3 + 0.55 * crest);
+      c.fillStyle = crest > 0.7 ? "#e6f8ff" : crest > 0.25 ? "#7fd8ff" : "#3fa9f5";
+      const s = (1.1 + crest * 0.8) * p * (mobile ? 1 : 1.1);
+      c.fillRect(sx - s / 2, sy - s / 2, s * 1.3, s * 0.65);
+    }
 
     // Ripples on the pool (flat, they drift outward and fade)
     const grow = reduce ? 0 : (t * 0.35) % 1;
@@ -148,8 +179,8 @@ export function startHero() {
       const k = 1 + grow * 0.24;
       const x = x0 * k, z = z0 * k;
       const [sx, sy, , p] = project(x, WATERLINE + wave(x, z, t) * 0.4, z);
-      c.globalAlpha = (0.42 - ring * 0.07) * (1 - grow * 0.6);
-      c.fillStyle = "#ffeccb";
+      c.globalAlpha = (0.5 - ring * 0.08) * (1 - grow * 0.6);
+      c.fillStyle = ring < 2 ? "#bdeaff" : "#7fd8ff";
       const s = 1.3 * p;
       c.fillRect(sx - s / 2, sy, s * 1.6, s * 0.6);
     }
@@ -178,7 +209,7 @@ export function startHero() {
           c.fillStyle = "#f6d9a6";
         } else if (under) {
           c.globalAlpha = lit * 0.25;
-          c.fillStyle = "#a88a4e";
+          c.fillStyle = "#4fb4f0";
         } else {
           c.globalAlpha = lit;
           c.fillStyle = edge[i] ? "#ffe2a6" : "#f2c46d";
