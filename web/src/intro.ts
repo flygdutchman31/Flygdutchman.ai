@@ -9,7 +9,7 @@ type P = { r: number; a: number; s: number; size: number; c: number; dy: number 
 const TAU = Math.PI * 2;
 const TILT = 0.2; // how flat the disk looks from slightly above its plane
 const DIVE_MS = 1900;
-const COLORS = ["#fff7ec", "#ffe1a3", "#f2c46d", "#d79bd0"];
+const COLORS = ["#fff7ec", "#ffe1a3", "#f2c46d", "#c98a2e"];
 
 function disk(n: number, rMin: number, rMax: number, curve: number): P[] {
   return Array.from({ length: n }, () => {
@@ -88,8 +88,8 @@ export function startIntro(onDone: () => void) {
 
     // Dust, stretching into warp streaks during the dive
     const half = Math.max(w, h) * 0.6;
-    c.strokeStyle = "#f3e3f6";
-    c.fillStyle = "#f3e3f6";
+    c.strokeStyle = "#ffeccb";
+    c.fillStyle = "#ffeccb";
     for (const [sx, sy, sr, ph] of stars) {
       const x = cx + sx * half, y = cy + sy * half;
       c.globalAlpha = (0.12 + 0.2 * (0.5 + 0.5 * Math.sin(t * 1.2 + ph))) * (k > 0.02 ? 1 : 0.6);
@@ -106,7 +106,7 @@ export function startIntro(onDone: () => void) {
     // Warm glow around the hole, like the low sun it replaces
     const g = c.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 5);
     g.addColorStop(0, "rgba(255,214,160,0.34)");
-    g.addColorStop(0.35, "rgba(226,160,210,0.12)");
+    g.addColorStop(0.35, "rgba(230,170,80,0.12)");
     g.addColorStop(1, "rgba(0,0,0,0)");
     c.globalAlpha = 1;
     c.fillStyle = g;

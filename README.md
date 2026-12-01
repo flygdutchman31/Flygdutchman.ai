@@ -53,7 +53,7 @@ Both sides are protected:
 
 ## The app
 
-- **Instant first paint.** The intro and hero are static HTML plus ~5 KB of canvas code over a neoclassical
+- **Instant first paint.** The intro and hero are static HTML plus ~5 KB of canvas code over a gold-toned neoclassical
   painting (a ~1 KB blurred copy shows while the 109 KB image loads). A black hole rises in place of the setting sun;
   entering dives through its event horizon, and the dotted 3D ship floats on the reflecting pool with ripples and a
   reflection. No WebGL library and no loading screen; the board loads while the intro plays. Deep links such as

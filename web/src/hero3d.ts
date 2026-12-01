@@ -149,7 +149,7 @@ export function startHero() {
       const x = x0 * k, z = z0 * k;
       const [sx, sy, , p] = project(x, WATERLINE + wave(x, z, t) * 0.4, z);
       c.globalAlpha = (0.42 - ring * 0.07) * (1 - grow * 0.6);
-      c.fillStyle = "#f3e3f6";
+      c.fillStyle = "#ffeccb";
       const s = 1.3 * p;
       c.fillRect(sx - s / 2, sy, s * 1.6, s * 0.6);
     }
@@ -178,7 +178,7 @@ export function startHero() {
           c.fillStyle = "#f6d9a6";
         } else if (under) {
           c.globalAlpha = lit * 0.25;
-          c.fillStyle = "#c9a3d4";
+          c.fillStyle = "#a88a4e";
         } else {
           c.globalAlpha = lit;
           c.fillStyle = edge[i] ? "#ffe2a6" : "#f2c46d";
