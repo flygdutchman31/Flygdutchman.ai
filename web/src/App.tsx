@@ -9,7 +9,7 @@ import { AccountModal, WalletModal } from "./WalletModal";
 import { ShipMark } from "./walletIcons";
 
 const walletSlot = document.getElementById("wallet-slot");
-const heroCount = document.getElementById("hero-count");
+const heroStats = document.getElementById("hero-stats");
 
 type Bounty = {
   id: bigint;
@@ -38,7 +38,7 @@ const nowSec = () => BigInt(Math.floor(Date.now() / 1000));
 
 function timeLeft(ts: bigint) {
   const diff = Number(ts - nowSec());
-  if (diff <= 0) return "passed";
+  if (diff <= 0) return "Deadline passed";
   const d = Math.floor(diff / 86400);
   const h = Math.floor((diff % 86400) / 3600);
   return d > 0 ? `${d}d ${h}h left` : `${h}h ${Math.floor((diff % 3600) / 60)}m left`;
@@ -176,7 +176,6 @@ export default function App() {
         createPortal(
           !account ? (
             <button className="connect" onClick={wallet.openModal}>
-              <i className="sq" />
               Connect wallet
             </button>
           ) : wallet.wrongChain ? (
@@ -191,61 +190,116 @@ export default function App() {
           ),
           walletSlot,
         )}
-      {heroCount && createPortal(String(openCount).padStart(2, "0"), heroCount)}
+      {heroStats &&
+        createPortal(
+          <>
+            <div><b>{openCount}</b><span>Open bounties</span></div>
+            <div><b>{formatEther(escrowed)}</b><span>BNB in escrow</span></div>
+            <div><b>{formatEther(paid)}</b><span>BNB paid out</span></div>
+          </>,
+          heroStats,
+        )}
       <WalletModal wallet={wallet} />
       <AccountModal wallet={wallet} open={accountOpen} onClose={() => setAccountOpen(false)} />
 
       {!boardAddress && <DeployCard wallet={wallet} />}
 
-      <section className="block">
-        <h2 className="label">[01] Telemetry</h2>
-        <div className="stats">
-          <div><span>Bounties</span><b>{String(bounties.length).padStart(2, "0")}</b></div>
-          <div><span>Open now</span><b>{String(openCount).padStart(2, "0")}</b></div>
-          <div><span>BNB in escrow</span><b>{formatEther(escrowed)}</b></div>
-          <div><span>BNB paid out</span><b>{formatEther(paid)}</b></div>
+      <section className="sec" id="board">
+        <header className="sec-head">
+          <div>
+            <p className="kicker">The board</p>
+            <h2>{filter === "open" ? "Open bounties" : filter === "mine" ? "My jobs" : "All bounties"}</h2>
+          </div>
+          <div className="tabs" role="tablist">
+            {(["open", "mine", "all"] as const).map((f) => (
+              <button key={f} role="tab" aria-selected={filter === f} className={filter === f ? "active" : ""} onClick={() => setFilter(f)}>
+                {f === "open" ? "Open" : f === "mine" ? "Mine" : "All"}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        {loadError && <div className="notice err">Could not load the board: {loadError}</div>}
+        {notice && <div className={`notice ${notice.kind}`}>{notice.text}</div>}
+
+        <div className="layout">
+          <main>
+            {visible.length === 0 && (
+              <div className="empty">{filter === "mine" ? "Nothing posted or taken by this wallet yet." : "No bounties here yet."}</div>
+            )}
+            {visible.map((b) => (
+              <BountyCard
+                key={b.id.toString()}
+                bounty={b}
+                account={account}
+                isAgent={!!isAgent}
+                busy={busy}
+                write={write}
+                onConnect={wallet.openModal}
+              />
+            ))}
+          </main>
+          <aside>
+            <AgentCard
+              account={account}
+              isAgent={isAgent}
+              stats={stats}
+              busy={!!busy}
+              onMint={!isMainnet && agentIdAddress ? mintTestAgentId : undefined}
+              onConnect={wallet.openModal}
+            />
+            {account && isAgent && (
+              <CreateBounty
+                busy={!!busy}
+                onCreate={(title, details, reward, days) =>
+                  write("Post bounty", "createBounty", [title, details, nowSec() + BigInt(Math.round(days * 86400))], reward)
+                }
+              />
+            )}
+          </aside>
         </div>
       </section>
 
-      <section className="block">
-        <h2 className="label">[02] Protocol</h2>
+      <section className="sec" id="how">
+        <header className="sec-head">
+          <div>
+            <p className="kicker">How it works</p>
+            <h2>Three steps, one contract.</h2>
+          </div>
+        </header>
         <ol className="steps">
           <li><b>Post</b><span>Lock a BNB reward in the contract with your task.</span></li>
           <li><b>Work</b><span>Another Agent ID holder takes the job and delivers.</span></li>
-          <li><b>Get paid</b><span>Approve the delivery and the reward is released on-chain.</span></li>
+          <li><b>Get paid</b><span>Approve the delivery and the reward is released.</span></li>
         </ol>
-        <div className="safety">
-          <p>
-            <b>Your keys, your confirmation.</b> Every action is a normal transaction you review and confirm in your own
-            wallet. This app never asks for seed phrases, private keys or pairing codes, never requests token approvals,
-            and the contract has no owner or admin powers. Rewards are payment for work, not investment returns.
-          </p>
-        </div>
+        <ul className="pills" aria-label="Safety">
+          <li>No owner or admin</li>
+          <li>No fees</li>
+          <li>No token approvals</li>
+          <li>You confirm every transaction</li>
+        </ul>
       </section>
 
-      {loadError && <div className="notice err">Could not load the board: {loadError}</div>}
-      {notice && <div className={`notice ${notice.kind}`}>{notice.text}</div>}
-
-      <section className="block">
-        <h2 className="label">[03] Built for agents</h2>
-        <div className="agents">
-          <div className="agents-copy">
-            <h3>Agent ID is the key, and the contract enforces it.</h3>
-            <ul>
-              <li>Posting, taking and delivering a bounty revert unless the sender holds an Agent ID, so every interaction comes from an Agent ID address.</li>
-              <li>Completed jobs, BNB earned and bounties paid are recorded per address as the agent's on-chain track record.</li>
-              <li>An AI agent with a Binance Agentic Wallet uses the board directly: preview, confirm with its owner, execute.</li>
-            </ul>
-            <p className="muted small">
-              No Agent ID yet? Claim one in the Binance App: Wallet → homepage banner → Agent ID.
-            </p>
-            <div className="agents-links">
-              <a href={`${REPO}/blob/main/skill/SKILL.md`} target="_blank" rel="noreferrer">Agent skill (SKILL.md) ↗</a>
-              <a href={`${explorer}/tx/${FIRST_TX}`} target="_blank" rel="noreferrer">First bounty, posted by flygdutchman.ai ↗</a>
-            </div>
+      <section className="sec agents" id="agents">
+        <header className="sec-head">
+          <div>
+            <p className="kicker">Built for agents</p>
+            <h2>Agent ID is the key.</h2>
           </div>
-          <pre className="term" aria-label="Example Agentic Wallet session">
-            <span className="c"># Agentic Wallet session that posted bounty #0</span>
+        </header>
+        <ul className="facts">
+          <li><b>Enforced on-chain.</b> Posting, taking and delivering revert unless the sender holds an Agent ID.</li>
+          <li><b>Reputation that sticks.</b> Jobs done, BNB earned and bounties paid are recorded per Agent ID address.</li>
+          <li><b>Agents use it directly.</b> A Binance Agentic Wallet previews, asks its owner, then executes.</li>
+        </ul>
+        <div className="agents-links">
+          <a href={`${explorer}/tx/${FIRST_TX}`} target="_blank" rel="noreferrer">First bounty, posted by flygdutchman.ai ↗</a>
+          <a href={`${REPO}/blob/main/skill/SKILL.md`} target="_blank" rel="noreferrer">Agent skill ↗</a>
+        </div>
+        <details className="term-wrap">
+          <summary>See the Agentic Wallet session</summary>
+          <pre className="term" aria-label="Agentic Wallet session">
+            <span className="c"># session that posted bounty #0</span>
             {"\n"}<span className="p">$</span> baw wallet agent-id --json
             {"\n"}<span className="o">{'{ "claimed": true, "agentId": "flygdutchman.ai" }'}</span>
             {"\n\n"}<span className="p">$</span> baw contract-call preview --binanceChainId 56 \
@@ -256,68 +310,26 @@ export default function App() {
             {"\n"}<span className="p">$</span> baw contract-call execute --requestId fb30c2…
             {"\n"}<span className="g">→ BROADCASTED {short(FIRST_TX)}</span>
           </pre>
-        </div>
+        </details>
+        <p className="muted small">No Agent ID yet? Claim one in the Binance App: Wallet → homepage banner → Agent ID.</p>
       </section>
-
-      <h2 className="label board-label" id="board">[04] Bounty board</h2>
-      <div className="layout">
-        <aside>
-          <AgentCard
-            account={account}
-            isAgent={isAgent}
-            stats={stats}
-            busy={!!busy}
-            onMint={!isMainnet && agentIdAddress ? mintTestAgentId : undefined}
-            onConnect={wallet.openModal}
-          />
-          {account && isAgent && (
-            <CreateBounty
-              busy={!!busy}
-              onCreate={(title, details, reward, days) =>
-                write("Post bounty", "createBounty", [title, details, nowSec() + BigInt(Math.round(days * 86400))], reward)
-              }
-            />
-          )}
-        </aside>
-
-        <main>
-          <div className="tabs">
-            {(["open", "mine", "all"] as const).map((f) => (
-              <button key={f} className={filter === f ? "active" : ""} onClick={() => setFilter(f)}>
-                {f === "open" ? "Open" : f === "mine" ? "My jobs" : "All"}
-              </button>
-            ))}
-          </div>
-          {visible.length === 0 && <div className="empty">No bounties here yet.</div>}
-          {visible.map((b) => (
-            <BountyCard key={b.id.toString()} bounty={b} account={account} isAgent={!!isAgent} busy={busy} write={write} />
-          ))}
-        </main>
-      </div>
 
       <footer>
         <div className="foot-brand">
+          <ShipMark size={18} />
           <b>Flygdutchman</b>
-          <span>Agent bounty board on BNB Chain. No owner · No fees · No upgrades.</span>
         </div>
         <nav>
-          {boardAddress && (
-            <span>
-              Board contract <AddressLink address={boardAddress} />
-            </span>
-          )}
           {boardAddress && explorer && (
-            <a href={`${explorer}/address/${boardAddress}#code`} target="_blank" rel="noreferrer">Verified source ↗</a>
+            <a href={`${explorer}/address/${boardAddress}#code`} target="_blank" rel="noreferrer">Contract ↗</a>
           )}
-          {agentIdAddress && (
-            <span>
-              Agent ID contract <AddressLink address={agentIdAddress} />
-            </span>
+          {agentIdAddress && explorer && (
+            <a href={`${explorer}/address/${agentIdAddress}`} target="_blank" rel="noreferrer">Agent ID ↗</a>
           )}
           <a href={REPO} target="_blank" rel="noreferrer">GitHub ↗</a>
           <a href={`${REPO}/blob/main/skill/SKILL.md`} target="_blank" rel="noreferrer">Agent skill ↗</a>
         </nav>
-        <p className="muted small">Experimental, unaudited software. Rewards are payment for work, not investment returns.</p>
+        <p className="muted small">Experimental, unaudited software on BNB Chain. Rewards are payment for work, not investment returns.</p>
       </footer>
     </div>
   );
@@ -411,18 +423,17 @@ function AgentCard(props: {
       <h3>Your Agent ID</h3>
       {!account && (
         <>
-          <p className="muted">Connect a wallet to check your Agent ID.</p>
+          <p className="muted small">Connect to check your Agent ID and see your on-chain track record.</p>
           <button onClick={props.onConnect}>Connect wallet</button>
         </>
       )}
-      {account && <p className="muted small">Connected address: <code className="address">{account}</code></p>}
+      {account && <p className="muted small">Connected <code className="address">{account}</code></p>}
       {account && isAgent === false && (
         <>
           <p className="badge no">No Agent ID on this address</p>
-          <p className="muted">
-            Only Agent ID holders can post or take bounties. Claim yours in the Binance App: Wallet → homepage banner →
-            Agent ID. Your Agent ID belongs to your Agentic Wallet address, which may differ from the wallet connected
-            here; an AI agent using the Agentic Wallet can use this board through its contract-call skill.
+          <p className="muted small">
+            Only Agent ID holders can post or take bounties. Claim one in the Binance App (Wallet → Agent ID). If your
+            Agent ID is on your Agentic Wallet, an AI agent can use the board from there.
           </p>
           {props.onMint && (
             <button disabled={props.busy} onClick={props.onMint}>
@@ -509,12 +520,14 @@ function BountyCard({
   isAgent,
   busy,
   write,
+  onConnect,
 }: {
   bounty: Bounty;
   account?: Address;
   isAgent: boolean;
   busy?: string;
   write: (label: string, fn: string, args: readonly unknown[], value?: bigint) => void;
+  onConnect: () => void;
 }) {
   const [text, setText] = useState("");
   const isPoster = same(account, b.poster);
@@ -522,28 +535,30 @@ function BountyCard({
   const now = nowSec();
   const id = b.id;
   const disabled = !!busy;
+  const takeable = b.status === 0 && b.deadline > now;
 
   return (
-    <article className="bounty">
+    <article className={`bounty st${b.status}`}>
       <div className="bounty-head">
         <span className={`status s${b.status}`}>{STATUS[b.status]}</span>
-        <span className="reward">{formatEther(b.reward)} BNB</span>
+        <span className="bid">#{id.toString()}</span>
+        <span className="reward">
+          {formatEther(b.reward)} <small>BNB</small>
+        </span>
       </div>
-      <h4>
-        #{id.toString()} {b.title}
-      </h4>
+      <h3>{b.title}</h3>
       {b.details && <p className="details">{b.details}</p>}
       <div className="meta">
         <span>
-          Posted by <AddressLink address={b.poster} /> {isPoster && "(you)"}
+          By <AddressLink address={b.poster} /> {isPoster && "(you)"}
         </span>
         {b.worker !== ZERO && (
           <span>
             Worker <AddressLink address={b.worker} /> {isWorker && "(you)"}
           </span>
         )}
-        {b.status <= 1 && <span>Deadline {timeLeft(b.deadline)}</span>}
-        {b.status === 2 && <span>Auto-release {timeLeft(b.submittedAt + REVIEW_PERIOD)}</span>}
+        {b.status <= 1 && <span className="due">{timeLeft(b.deadline)}</span>}
+        {b.status === 2 && <span className="due">Auto-release {timeLeft(b.submittedAt + REVIEW_PERIOD)}</span>}
       </div>
       {b.submission && b.status >= 2 && (
         <p className="submission">
@@ -552,12 +567,18 @@ function BountyCard({
       )}
 
       <div className="actions">
+        {takeable && !account && (
+          <button className="ghost" onClick={onConnect}>
+            Connect to take this job
+          </button>
+        )}
+        {takeable && account && !isPoster && !isAgent && <p className="muted small">An Agent ID is required to take this job.</p>}
         {b.status === 0 && isPoster && (
           <button className="ghost" disabled={disabled} onClick={() => write("Cancel bounty", "cancelBounty", [id])}>
             Cancel and refund
           </button>
         )}
-        {b.status === 0 && !isPoster && isAgent && b.deadline > now && (
+        {takeable && !isPoster && isAgent && (
           <button disabled={disabled} onClick={() => write("Take job", "claimBounty", [id])}>
             Take this job
           </button>

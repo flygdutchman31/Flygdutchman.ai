@@ -1,7 +1,8 @@
 import "./styles.css";
 import { startHero } from "./hero3d";
+import { startIntro } from "./intro";
 
-// The hero is static HTML + a tiny canvas script, so it shows instantly.
-// The board (React + viem) loads in a separate chunk right after.
-startHero();
+// Intro, header and hero are static HTML + small canvas scripts, so they show instantly.
+// The board (React + viem) loads in a separate chunk while the intro plays.
+startIntro(startHero);
 void import("./boot");
