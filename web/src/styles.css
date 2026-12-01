@@ -351,3 +351,34 @@ footer > .muted { grid-column: 1 / -1; font-size: 12px; }
 @media (hover: none) {
   .hint { display: none; }
 }
+
+/* ---------- Black-hole intro ---------- */
+body.intro-on { overflow: hidden; }
+.intro { position: fixed; inset: 0; z-index: 200; background: #000; cursor: pointer; transition: opacity 0.6s ease; }
+.intro.done { opacity: 0; pointer-events: none; }
+#bh { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.intro-top {
+  position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 12px;
+  padding: 20px clamp(16px, 3vw, 32px); font-family: var(--mono); font-size: 11px; letter-spacing: 3px; color: #6b6b75;
+  pointer-events: none; transition: opacity 0.3s;
+}
+.intro-top span:first-child { color: #c9c9d1; }
+.intro-ui {
+  position: absolute; left: 0; right: 0; bottom: max(11vh, 72px); display: flex; flex-direction: column; align-items: center; gap: 12px;
+  pointer-events: none; transition: opacity 0.3s;
+}
+.intro .intro-enter {
+  pointer-events: auto; background: rgba(0, 0, 0, 0.35); color: #ededf0; border: 1px solid rgba(255, 255, 255, 0.35);
+  font-family: var(--mono); font-size: 13px; letter-spacing: 3px; padding: 14px 28px; text-transform: uppercase;
+}
+.intro .intro-enter:hover:not(:disabled), .intro .intro-enter:focus-visible { background: rgba(240, 185, 11, 0.08); border-color: var(--gold); color: var(--gold-2); outline: none; }
+.intro-hint { font-family: var(--mono); font-size: 11px; letter-spacing: 2px; color: #5f5f69; text-transform: uppercase; }
+.intro .intro-skip {
+  position: absolute; right: clamp(8px, 2vw, 22px); bottom: 14px; background: none; border: 0; color: #6b6b75;
+  padding: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; transition: opacity 0.3s;
+}
+.intro .intro-skip:hover:not(:disabled) { background: none; color: #ededf0; }
+.intro.go .intro-ui, .intro.go .intro-top, .intro.go .intro-skip { opacity: 0; pointer-events: none; }
+@media (max-width: 560px) {
+  .intro-top span:last-child { display: none; }
+}

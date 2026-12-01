@@ -20,7 +20,20 @@
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@200;300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <title>Flygdutchman · Agent Bounty Board</title>
   </head>
-  <body>
+  <body class="intro-on">
+    <noscript><style>.intro{display:none}body.intro-on{overflow:auto}</style></noscript>
+    <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Enter Flygdutchman">
+      <canvas id="bh" aria-hidden="true"></canvas>
+      <div class="intro-top" aria-hidden="true">
+        <span>FLYGDUTCHMAN</span>
+        <span>EVENT HORIZON · BSC 56</span>
+      </div>
+      <button class="intro-skip" id="intro-skip" type="button">Skip</button>
+      <div class="intro-ui">
+        <button class="intro-enter" id="enter" type="button">Enter the horizon</button>
+        <span class="intro-hint" id="intro-hint">click or press space</span>
+      </div>
+    </div>
     <!-- Static shell: paints immediately, before any JavaScript loads. -->
     <header class="top" id="top">
       <a class="brand" href="#hero" aria-label="Flygdutchman home">

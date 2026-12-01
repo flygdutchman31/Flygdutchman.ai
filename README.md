@@ -53,8 +53,9 @@ Both sides are protected:
 
 ## The app
 
-- **Instant first paint.** The hero is static HTML plus a ~3 KB canvas script (dotted 3D ship, no WebGL library and
-  no loading screen); the board loads right after.
+- **Instant first paint.** The intro and hero are static HTML plus ~5 KB of canvas code: a black-hole entrance
+  (dotted accretion disk, lensed halo, dive through the event horizon) and a dotted 3D ship riding a swelling sea. No WebGL
+  library and no loading screen; the board loads while the intro plays. Deep links such as `#board` skip the intro.
 - **Wallet connect sheet.** Detects installed wallets (EIP-6963 and the Binance in-app provider). On a phone it can
   open the board inside Binance Wallet, MetaMask, Trust or OKX; on desktop it shows a QR code. WalletConnect v2
   pairing is built in and turns on when `VITE_WC_PROJECT_ID` is set.
