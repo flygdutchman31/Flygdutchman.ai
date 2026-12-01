@@ -3,6 +3,7 @@
 // Plain 2D canvas, so it paints on the first frame; the board loads behind it.
 
 import { cover, SUN } from "./scene";
+import { sfx } from "./sound";
 
 type P = { r: number; a: number; s: number; size: number; c: number; dy: number };
 
@@ -42,7 +43,8 @@ export function startIntro(onDone: () => void) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const touch = matchMedia("(hover: none)").matches;
   const hint = document.getElementById("intro-hint");
-  if (hint) hint.textContent = touch ? "tap anywhere to enter" : "click or press space";
+  const sound = localStorage.getItem("fd.sound") !== "off" ? " · sound on" : "";
+  if (hint) hint.textContent = (touch ? "tap anywhere to enter" : "click or press space") + sound;
 
   let w = 0, h = 0, dpr = 1, mobile = false;
   let ring: P[] = [], halo: P[] = [];
@@ -191,6 +193,7 @@ export function startIntro(onDone: () => void) {
   function dive() {
     if (diveAt) return;
     diveAt = performance.now();
+    sfx.dive();
     el!.classList.add("go");
     if (reduce) {
       revealed = true;
@@ -207,6 +210,7 @@ export function startIntro(onDone: () => void) {
   };
   const onSkip = (e: Event) => {
     e.stopPropagation();
+    sfx.start();
     cancelAnimationFrame(raf);
     cleanupListeners();
     finish();

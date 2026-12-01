@@ -58,6 +58,10 @@ Both sides are protected:
   entering dives through its event horizon, and the dotted 3D ship floats on the reflecting pool with ripples and a
   reflection. No WebGL library and no loading screen; the board loads while the intro plays. Deep links such as
   `#board` skip the intro.
+- **Sound.** Synthesised with Web Audio, so there are no audio files to load: a wind-and-impact dive into the black
+  hole, soft waves and a low drone on the pool, and small cues for clicks, the wallet sheet, a connected wallet,
+  confirmed transactions and errors. Audio starts only after the visitor taps Enter, and the speaker button in the
+  header mutes it (the choice is remembered).
 - **Wallet connect sheet.** Detects installed wallets (EIP-6963 and the Binance in-app provider). On a phone it can
   open the board inside Binance Wallet, MetaMask, Trust or OKX; on desktop it shows a QR code. WalletConnect v2
   pairing is built in and turns on when `VITE_WC_PROJECT_ID` is set.
