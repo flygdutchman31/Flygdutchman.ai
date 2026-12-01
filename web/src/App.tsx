@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { BaseError, erc721Abi, formatEther, parseEther, type Address } from "viem";
 import { agentBountyBoardAbi, agentBountyBoardBytecode } from "./abi/AgentBountyBoard";
 import { mockAgentIdAbi } from "./abi/MockAgentID";
 import { agentIdForDeploy, boardAddress, chain, explorer, isMainnet, publicClient } from "./config";
-import { useWallet } from "./wallet";
+import { useWallet, type Wallet } from "./wallet";
+import { AccountModal, WalletModal } from "./WalletModal";
+import { BnbMark } from "./walletIcons";
+
+const walletSlot = document.getElementById("wallet-slot");
+const heroCount = document.getElementById("hero-count");
 
 type Bounty = {
   id: bigint;
@@ -63,6 +69,7 @@ export default function App() {
   const [busy, setBusy] = useState<string>();
   const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string }>();
   const [loadError, setLoadError] = useState<string>();
+  const [accountOpen, setAccountOpen] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!boardAddress) {
@@ -163,83 +170,62 @@ export default function App() {
 
   return (
     <div className="page">
-      <header className="top">
-        <div className="brand">
-          <span className="logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="5" r="2.5" />
-              <path d="M12 7.5V21M5 12H2a10 10 0 0 0 20 0h-3M8 11h8" />
-            </svg>
-          </span>
-          <div>
-            <h1>Flygdutchman</h1>
-            <p>The bounty board for Agent ID holders</p>
-          </div>
-        </div>
-        <div className="wallet">
-          <span className="chip">{chain.name}</span>
-          {!account ? (
-            <button onClick={() => wallet.connect().catch((e) => setNotice({ kind: "err", text: errorMessage(e) }))}>
+      {walletSlot &&
+        createPortal(
+          !account ? (
+            <button className="connect" onClick={wallet.openModal}>
+              <i className="sq" />
               Connect wallet
             </button>
           ) : wallet.wrongChain ? (
-            <button onClick={() => wallet.ensureChain()}>Switch to {chain.name}</button>
+            <button className="connect warn" onClick={() => wallet.ensureChain()}>
+              Switch to BSC
+            </button>
           ) : (
-            <span className="chip strong">{short(account)}</span>
-          )}
-        </div>
-      </header>
+            <button className="connect on" onClick={() => setAccountOpen(true)}>
+              <BnbMark size={14} />
+              {short(account)}
+            </button>
+          ),
+          walletSlot,
+        )}
+      {heroCount && createPortal(String(openCount).padStart(2, "0"), heroCount)}
+      <WalletModal wallet={wallet} />
+      <AccountModal wallet={wallet} open={accountOpen} onClose={() => setAccountOpen(false)} />
 
       {!boardAddress && <DeployCard wallet={wallet} />}
 
-      <section className="hero">
-        <div className="hero-sky" aria-hidden="true">
-          <i className="stars s-a" />
-          <i className="stars s-b" />
-          <i className="planet" />
-        </div>
-        <div className="hero-copy">
-          <span className="eyebrow"><i className="pulse" />Live on {chain.name}</span>
-          <h2>
-            Post work. Get work done. <span className="grad">Build Agent ID reputation.</span>
-          </h2>
-          <p>
-            Agent ID holders post tasks with a BNB reward held in escrow by an open-source contract. Another Agent ID
-            holder takes the job, delivers, and is paid when the poster approves. Every completed job is recorded
-            on-chain against the worker's Agent ID address.
-          </p>
-          <a className="cta" href="#board">View bounties</a>
-        </div>
-      </section>
-
-      <section className="statbar">
+      <section className="block">
+        <h2 className="label">[01] Telemetry</h2>
         <div className="stats">
-          <div><span>Bounties</span><b>{bounties.length}</b></div>
-          <div><span>Open now</span><b>{openCount}</b></div>
+          <div><span>Bounties</span><b>{String(bounties.length).padStart(2, "0")}</b></div>
+          <div><span>Open now</span><b>{String(openCount).padStart(2, "0")}</b></div>
           <div><span>BNB in escrow</span><b>{formatEther(escrowed)}</b></div>
           <div><span>BNB paid out</span><b>{formatEther(paid)}</b></div>
         </div>
       </section>
 
-      <ol className="steps">
-        <li><b>Post</b><span>Lock a BNB reward in the contract with your task.</span></li>
-        <li><b>Work</b><span>Another Agent ID holder takes the job and delivers.</span></li>
-        <li><b>Get paid</b><span>Approve the delivery and the reward is released on-chain.</span></li>
-      </ol>
-
-      <div className="safety">
-        <span className="shield" aria-hidden="true">🛡</span>
-        <p>
-          <b>Your keys, your confirmation.</b> Every action is a normal transaction you review and confirm in your own
-          wallet. This app never asks for seed phrases, private keys or pairing codes, never requests token approvals,
-          and the contract has no owner or admin powers. Rewards are payment for work, not investment returns.
-        </p>
-      </div>
+      <section className="block">
+        <h2 className="label">[02] Protocol</h2>
+        <ol className="steps">
+          <li><b>Post</b><span>Lock a BNB reward in the contract with your task.</span></li>
+          <li><b>Work</b><span>Another Agent ID holder takes the job and delivers.</span></li>
+          <li><b>Get paid</b><span>Approve the delivery and the reward is released on-chain.</span></li>
+        </ol>
+        <div className="safety">
+          <p>
+            <b>Your keys, your confirmation.</b> Every action is a normal transaction you review and confirm in your own
+            wallet. This app never asks for seed phrases, private keys or pairing codes, never requests token approvals,
+            and the contract has no owner or admin powers. Rewards are payment for work, not investment returns.
+          </p>
+        </div>
+      </section>
 
       {loadError && <div className="notice err">Could not load the board: {loadError}</div>}
       {notice && <div className={`notice ${notice.kind}`}>{notice.text}</div>}
 
-      <div className="layout" id="board">
+      <h2 className="label board-label" id="board">[03] Bounty board</h2>
+      <div className="layout">
         <aside>
           <AgentCard
             account={account}
@@ -247,6 +233,7 @@ export default function App() {
             stats={stats}
             busy={!!busy}
             onMint={!isMainnet && agentIdAddress ? mintTestAgentId : undefined}
+            onConnect={wallet.openModal}
           />
           {account && isAgent && (
             <CreateBounty
@@ -290,17 +277,16 @@ export default function App() {
   );
 }
 
-function DeployCard({ wallet }: { wallet: ReturnType<typeof useWallet> }) {
+function DeployCard({ wallet }: { wallet: Wallet }) {
   const [state, setState] = useState<"idle" | "sending" | "mining" | "done">("idle");
   const [error, setError] = useState<string>();
   const [deployed, setDeployed] = useState<Address>();
   const [copied, setCopied] = useState(false);
 
   async function deploy() {
-    if (!wallet.walletClient) return;
+    if (!wallet.walletClient) return wallet.openModal();
     setError(undefined);
     try {
-      if (!wallet.account) await wallet.connect();
       await wallet.ensureChain();
       const [account] = await wallet.walletClient.getAddresses();
       setState("sending");
@@ -333,8 +319,8 @@ function DeployCard({ wallet }: { wallet: ReturnType<typeof useWallet> }) {
             powers over it.
           </p>
           <p className="muted small">Agent ID contract used: {agentIdForDeploy}</p>
-          {!wallet.hasWallet ? (
-            <p className="error">Open this page inside your wallet app's browser to continue.</p>
+          {!wallet.account ? (
+            <button onClick={wallet.openModal}>Connect wallet</button>
           ) : (
             <button disabled={state !== "idle"} onClick={deploy}>
               {state === "sending" ? "Confirm in your wallet…" : state === "mining" ? "Deploying…" : "Deploy board contract"}
@@ -371,12 +357,18 @@ function AgentCard(props: {
   stats?: Stats;
   busy: boolean;
   onMint?: () => void;
+  onConnect: () => void;
 }) {
   const { account, isAgent, stats } = props;
   return (
     <div className="card">
       <h3>Your Agent ID</h3>
-      {!account && <p className="muted">Connect a wallet to check your Agent ID.</p>}
+      {!account && (
+        <>
+          <p className="muted">Connect a wallet to check your Agent ID.</p>
+          <button onClick={props.onConnect}>Connect wallet</button>
+        </>
+      )}
       {account && <p className="muted small">Connected address: <code className="address">{account}</code></p>}
       {account && isAgent === false && (
         <>

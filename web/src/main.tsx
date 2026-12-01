@@ -1,10 +1,7 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import App from "./App";
 import "./styles.css";
+import { startHero } from "./hero3d";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// The hero is static HTML + a tiny canvas script, so it shows instantly.
+// The board (React + viem) loads in a separate chunk right after.
+startHero();
+void import("./boot");
