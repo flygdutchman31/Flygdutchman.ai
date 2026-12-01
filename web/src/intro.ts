@@ -48,10 +48,15 @@ export function startIntro(onDone: () => void) {
   let ring: P[] = [], halo: P[] = [];
   const stars = Array.from({ length: 220 }, () => [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 1.3 + 0.3, Math.random() * TAU]);
 
+  // Re-measured every frame: iOS in-app browsers resize the viewport (toolbars) without a
+  // reliable resize event, and a stale backing size stretches the drawing.
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = canvas!.clientWidth;
-    h = canvas!.clientHeight;
+    const cw = canvas!.clientWidth, ch = canvas!.clientHeight;
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    if (!cw || !ch || (cw === w && ch === h && d === dpr)) return;
+    dpr = d;
+    w = cw;
+    h = ch;
     canvas!.width = Math.round(w * dpr);
     canvas!.height = Math.round(h * dpr);
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -69,6 +74,7 @@ export function startIntro(onDone: () => void) {
   let raf = 0;
 
   function frame(now: number) {
+    resize();
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const t = now / 1000;
@@ -221,6 +227,5 @@ export function startIntro(onDone: () => void) {
   window.addEventListener("keydown", onKey);
   el.addEventListener("click", dive);
   document.getElementById("intro-skip")?.addEventListener("click", onSkip);
-  (document.getElementById("enter") as HTMLButtonElement | null)?.focus({ preventScroll: true });
   raf = requestAnimationFrame(frame);
 }
