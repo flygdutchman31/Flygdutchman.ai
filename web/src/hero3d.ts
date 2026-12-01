@@ -162,7 +162,8 @@ export function startHero() {
     c.fillRect(0, 0, w, h);
 
     // Logo
-    const ry = (reduce ? 0.5 : t * 0.45) + px * 0.5;
+    // Sway instead of a full spin so the ship never turns edge-on and stays recognisable.
+    const ry = -0.35 + (reduce ? 0 : 0.5 * Math.sin(t * 0.45)) + px * 0.4;
     const rx = 0.18 * Math.sin(t * 0.6) + py * 0.3;
     const cosY = Math.cos(ry), sinY = Math.sin(ry), cosX = Math.cos(rx), sinX = Math.sin(rx);
     const scale = Math.min(w, h) * (mobile ? 0.0105 : 0.0082);
