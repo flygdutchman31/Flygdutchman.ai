@@ -6,7 +6,7 @@ import { mockAgentIdAbi } from "./abi/MockAgentID";
 import { agentIdForDeploy, boardAddress, chain, explorer, isMainnet, publicClient } from "./config";
 import { useWallet, type Wallet } from "./wallet";
 import { AccountModal, WalletModal } from "./WalletModal";
-import { BnbMark } from "./walletIcons";
+import { ShipMark } from "./walletIcons";
 
 const walletSlot = document.getElementById("wallet-slot");
 const heroCount = document.getElementById("hero-count");
@@ -183,7 +183,7 @@ export default function App() {
             </button>
           ) : (
             <button className="connect on" onClick={() => setAccountOpen(true)}>
-              <BnbMark size={14} />
+              <ShipMark size={14} />
               {short(account)}
             </button>
           ),
