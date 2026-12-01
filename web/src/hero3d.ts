@@ -51,6 +51,26 @@ function buildLogo(): { pts: V3[]; edge: boolean[] } {
   return { pts, edge };
 }
 
+// Local ship space: hull spans y 4.5..10.5, so the sea sits a little below the deck.
+const WATERLINE = 7.6;
+const WAVE_A = 0.75;
+const WAVE_W = 1.5;
+function wave(x: number, z: number, t: number) {
+  return WAVE_A * (Math.sin(0.32 * x + 0.22 * z - WAVE_W * t) * 0.7 + Math.sin(0.5 * z - 0.18 * x - WAVE_W * 1.35 * t) * 0.3);
+}
+
+// Elliptical dotted sea patch around the ship: [x, z, edgeFade].
+function buildWater(): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  const RX = 34, RZ = 16, step = 1.05;
+  for (let z = -RZ; z <= RZ; z += step)
+    for (let x = -RX; x <= RX; x += step) {
+      const d = (x / RX) ** 2 + (z / RZ) ** 2;
+      if (d < 1) out.push([x, z, Math.min(1, (1 - d) * 2.2)]);
+    }
+  return out;
+}
+
 export function startHero() {
   const canvas = document.getElementById("bnb3d") as HTMLCanvasElement | null;
   const hero = document.getElementById("hero");
@@ -60,6 +80,7 @@ export function startHero() {
   if (!ctx) return;
 
   const { pts, edge } = buildLogo();
+  const water = buildWater();
   const stars = Array.from({ length: 90 }, () => [Math.random(), Math.random() * 0.62, Math.random() * 1.2 + 0.3, Math.random() * 6.28]);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -96,53 +117,31 @@ export function startHero() {
       c.fillRect(sx * w, sy * h, r, r);
     }
 
-    // Floor: dot grid on a plane with major grid lines, drifting toward the viewer.
+    // Sea: dotted swell rolling toward the viewer, with a gold light path down the middle.
     const f = h * 0.9;
     const K = 3.2;
     const camH = 1.6;
     const cell = 0.5;
     const drift = (t * 0.5) % (cell * 8);
     const proj = (x: number, z: number): [number, number] => [cx + ((x + px * 0.6) * f) / (z * K), horizon + (camH * f) / (z * K)];
-    c.lineWidth = 1;
     for (let zi = 0; zi < 64; zi++) {
       const z = 0.9 + zi * cell - (drift % cell);
-      const [, sy] = proj(0, z);
-      if (sy > h + 4) continue;
+      const [, sy0] = proj(0, z);
+      if (sy0 > h + 12) continue;
       const fade = Math.pow(Math.max(0, 1 - z / 32), 1.3);
       const size = Math.max(0.8, 3.4 / z);
+      const amp = (h * 0.035) / z;
+      const dot = size * 1.25;
       const xs = 1 + Math.ceil(((w / 2 + 40) * (z * K)) / f / cell);
       for (let xi = -xs; xi <= xs; xi++) {
         const [sx] = proj(xi * cell, z);
         if (sx < -4 || sx > w + 4) continue;
-        c.globalAlpha = fade * 0.5;
-        c.fillStyle = "#a9a6c4";
-        c.fillRect(sx, sy, size, size * 0.55);
+        const swell = Math.sin(xi * 0.35 + (z + drift) * 1.6 - t * 1.4) * 0.7 + Math.sin(xi * 0.9 - (z + drift) * 0.7 - t * 2.1) * 0.3;
+        const glint = Math.max(0, 1 - Math.abs(sx - cx) / (w * 0.07 + 90 / z));
+        c.globalAlpha = Math.min(1, fade * (0.55 + 0.4 * Math.max(0, swell) + glint * 0.5));
+        c.fillStyle = glint > 0.35 && swell > 0.2 ? "#ffd34d" : swell > 0.55 ? "#cfe6ff" : "#4f8fd6";
+        c.fillRect(sx, sy0 - swell * amp, dot, dot * 0.55);
       }
-      // Moving cross lines every 8 rows
-      const row = Math.round((z + drift - 0.9) / cell);
-      if (row % 8 === 0) {
-        c.globalAlpha = fade * 0.35;
-        c.strokeStyle = "#8b86b8";
-        c.beginPath();
-        c.moveTo(0, sy);
-        c.lineTo(w, sy);
-        c.stroke();
-      }
-    }
-    // Converging lines every 8 columns, gold toward the centre
-    for (let xi = -64; xi <= 64; xi += 8) {
-      const [x0, y0] = proj(xi * cell, 0.9);
-      const [x1, y1] = proj(xi * cell, 30);
-      const grad = c.createLinearGradient(x0, y0, x1, y1);
-      const col = xi === 0 ? "240,185,11" : "139,134,184";
-      grad.addColorStop(0, `rgba(${col},${xi === 0 ? 0.55 : 0.35})`);
-      grad.addColorStop(1, `rgba(${col},0)`);
-      c.globalAlpha = 1;
-      c.strokeStyle = grad;
-      c.beginPath();
-      c.moveTo(x0, y0);
-      c.lineTo(x1, y1);
-      c.stroke();
     }
     // Fade the horizon into black
     const hz = c.createLinearGradient(0, horizon - 10, 0, horizon + h * 0.08);
@@ -164,26 +163,55 @@ export function startHero() {
     // Logo
     // Sway instead of a full spin so the ship never turns edge-on and stays recognisable.
     const ry = -0.35 + (reduce ? 0 : 0.5 * Math.sin(t * 0.45)) + px * 0.4;
-    const rx = 0.18 * Math.sin(t * 0.6) + py * 0.3;
+    const rx = 0.32 + 0.06 * Math.sin(t * 0.6) + py * 0.25;
     const cosY = Math.cos(ry), sinY = Math.sin(ry), cosX = Math.cos(rx), sinX = Math.sin(rx);
     const scale = Math.min(w, h) * (mobile ? 0.0105 : 0.0082);
-    const bob = Math.sin(t * 1.1) * 4;
     const camZ = 70;
-    for (let i = 0; i < pts.length; i++) {
-      const [x, y, z] = pts[i];
+    const project = (x: number, y: number, z: number) => {
       const x1 = x * cosY + z * sinY;
       const z1 = -x * sinY + z * cosY;
       const y1 = y * cosX - z1 * sinX;
       const z2 = y * sinX + z1 * cosX;
       const p = camZ / (camZ + z2);
-      const sx = cx + x1 * scale * p * 1.0 * (camZ / 70);
-      const sy = gy + bob + y1 * scale * p;
-      const front = 0.5 - z2 / 8;
-      c.globalAlpha = Math.max(0.12, Math.min(1, (edge[i] ? 0.75 : 0.5) + front * 0.5));
-      c.fillStyle = edge[i] ? "#FFD34D" : "#F0B90B";
+      return [cx + x1 * scale * p, gy + y1 * scale * p, z2, p] as const;
+    };
+
+    // Ship rides the swell: bob and roll follow the wave under its centre.
+    const bob = wave(0, 0, t) * 0.8;
+    const roll = 0.07 * Math.sin(t * WAVE_W * 0.8 + 0.6);
+    const cosR = Math.cos(roll), sinR = Math.sin(roll);
+
+    // Water patch: back half first, then the ship, then the front half over the hull.
+    const front: number[] = [];
+    const drawWater = (i: number) => {
+      const [x, z, edgeFade] = water[i];
+      const hgt = wave(x, z, t);
+      const [sx, sy, , p] = project(x, WATERLINE + hgt, z);
+      const crest = Math.max(0, -hgt / WAVE_A); // negative y is up
+      c.globalAlpha = edgeFade * (0.32 + 0.5 * crest);
+      c.fillStyle = crest > 0.75 ? "#dff1ff" : "#4fa3ff";
+      const s = (1.2 + crest * 0.9) * p * (mobile ? 1 : 1.15);
+      c.fillRect(sx - s / 2, sy - s / 2, s, s * 0.7);
+    };
+    for (let i = 0; i < water.length; i++) {
+      const [x, z] = water[i];
+      if (-x * sinY + z * cosY < 0) front.push(i);
+      else drawWater(i);
+    }
+
+    for (let i = 0; i < pts.length; i++) {
+      const [x0, y0, z] = pts[i];
+      const x = x0 * cosR - y0 * sinR;
+      const y = x0 * sinR + y0 * cosR + bob;
+      const [sx, sy, z2, p] = project(x, y, z);
+      const under = y > WATERLINE + wave(x, z, t);
+      const lit = Math.max(0.12, Math.min(1, (edge[i] ? 0.75 : 0.5) + (0.5 - z2 / 8) * 0.5));
+      c.globalAlpha = under ? lit * 0.22 : lit;
+      c.fillStyle = under ? "#3f8fd9" : edge[i] ? "#FFD34D" : "#F0B90B";
       const s = (edge[i] ? 1.6 : 1.35) * p * (mobile ? 1 : 1.15);
       c.fillRect(sx - s / 2, sy - s / 2, s, s);
     }
+    for (const i of front) drawWater(i);
     c.globalAlpha = 1;
 
     if (running && !reduce) raf = requestAnimationFrame(frame);
