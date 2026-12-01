@@ -1,15 +1,15 @@
-// Dotted, extruded BNB mark + perspective dot floor on a plain 2D canvas.
+// Dotted, extruded Flygdutchman ship + perspective dot floor on a plain 2D canvas.
 // No WebGL or 3D library, so it paints on the first frame with nothing to load.
 
 type V3 = [number, number, number];
 
-// Same polygons as BNB_PATH (32-unit grid).
+// Same polygons as SHIP_PATH in walletIcons.tsx (32-unit grid).
 const POLYS: [number, number][][] = [
-  [[16, 3], [23.4, 10.4], [21, 12.8], [16, 7.8], [11, 12.8], [8.6, 10.4]],
-  [[16, 29], [23.4, 21.6], [21, 19.2], [16, 24.2], [11, 19.2], [8.6, 21.6]],
-  [[16, 13.6], [18.4, 16], [16, 18.4], [13.6, 16]],
-  [[6.2, 13.6], [8.6, 16], [6.2, 18.4], [3.8, 16]],
-  [[25.8, 13.6], [28.2, 16], [25.8, 18.4], [23.4, 16]],
+  [[3, 20.5], [29, 20.5], [25.5, 26.5], [7.5, 26.5]],
+  [[15.3, 3], [16.7, 3], [16.7, 20.5], [15.3, 20.5]],
+  [[17.6, 5.5], [24.5, 7], [25.2, 13], [24, 18.5], [17.6, 18.5]],
+  [[14.4, 6], [14.4, 18.5], [6, 18.5]],
+  [[16.7, 3], [21, 4.3], [16.7, 5.6]],
 ];
 
 function inside(poly: [number, number][], x: number, y: number) {

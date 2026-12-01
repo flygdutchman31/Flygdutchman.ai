@@ -1,13 +1,17 @@
 import type { BrandId } from "./wallet";
 
-// BNB mark drawn on a 32-unit grid; shared with the hero and favicon.
+// BNB mark, used only for the Binance Wallet entry in the wallet list.
 export const BNB_PATH =
   "M16 3l7.4 7.4-2.4 2.4-5-5-5 5-2.4-2.4zM16 29l7.4-7.4-2.4-2.4-5 5-5-5-2.4 2.4zM16 13.6l2.4 2.4-2.4 2.4-2.4-2.4zM6.2 13.6l2.4 2.4-2.4 2.4-2.4-2.4zM25.8 13.6l2.4 2.4-2.4 2.4-2.4-2.4z";
 
-export function BnbMark({ size = 20, color = "#F0B90B" }: { size?: number; color?: string }) {
+// Flygdutchman's own ship mark (32-unit grid); hero3d.ts extrudes the same polygons.
+export const SHIP_PATH =
+  "M3 20.5H29L25.5 26.5H7.5ZM15.3 3H16.7V20.5H15.3ZM17.6 5.5L24.5 7L25.2 13L24 18.5H17.6ZM14.4 6V18.5H6ZM16.7 3L21 4.3L16.7 5.6Z";
+
+export function ShipMark({ size = 20, color = "#F0B90B" }: { size?: number; color?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <path d={BNB_PATH} fill={color} />
+      <path d={SHIP_PATH} fill={color} />
     </svg>
   );
 }
