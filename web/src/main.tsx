@@ -1,10 +1,10 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import App from "./App";
 import "./styles.css";
+import { startHero } from "./hero3d";
+import { startIntro } from "./intro";
+import { initSound } from "./sound";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// Intro, header and hero are static HTML + small canvas scripts, so they show instantly.
+// The board (React + viem) loads in a separate chunk while the intro plays.
+initSound();
+startIntro(startHero);
+void import("./boot");

@@ -2,11 +2,81 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Flygdutchman: the on-chain bounty board for Agent ID holders on BNB Chain." />
+    <meta name="theme-color" content="#120d06" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Flygdutchman · Agent Bounty Board" />
+    <meta property="og:description" content="On-chain bounty board on BNB Chain that only Agent ID holders can use. BNB rewards in escrow, reputation on-chain." />
+    <meta property="og:url" content="https://flygdutchman31.github.io/Flygdutchman.ai/" />
+    <meta property="og:image" content="https://flygdutchman31.github.io/Flygdutchman.ai/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://flygdutchman31.github.io/Flygdutchman.ai/og.jpg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="/bg.webp" type="image/webp" />
     <title>Flygdutchman · Agent Bounty Board</title>
   </head>
-  <body>
+  <body class="intro-on">
+    <noscript><style>.intro{display:none}body.intro-on{overflow:auto}</style></noscript>
+    <!-- Background painting (fixed). A 1 KB blurred copy paints instantly while the full image loads. -->
+    <div class="bg" aria-hidden="true"></div>
+    <div class="bg-dim" aria-hidden="true"></div>
+    <canvas id="bnb3d" aria-hidden="true"></canvas>
+
+    <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Enter Flygdutchman">
+      <canvas id="bh" aria-hidden="true"></canvas>
+      <div class="intro-top" aria-hidden="true">
+        <span>Flygdutchman</span>
+        <span>Event horizon · BSC 56</span>
+      </div>
+      <button class="intro-skip" id="intro-skip" type="button">Skip</button>
+      <div class="intro-ui">
+        <button class="intro-enter" id="enter" type="button">Enter the horizon</button>
+        <span class="intro-hint" id="intro-hint">click or press space</span>
+      </div>
+    </div>
+
+    <!-- Static shell: paints immediately, before any JavaScript loads. -->
+    <header class="top" id="top">
+      <a class="brand" href="#hero" aria-label="Flygdutchman home">
+        <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#f2c46d" d="M3 20.5H29L25.5 26.5H7.5ZM15.3 3H16.7V20.5H15.3ZM17.6 5.5L24.5 7L25.2 13L24 18.5H17.6ZM14.4 6V18.5H6ZM16.7 3L21 4.3L16.7 5.6Z" />
+        </svg>
+        <span>Flygdutchman</span>
+      </a>
+      <nav class="top-nav" aria-label="Sections">
+        <a href="#board">Bounties</a>
+        <a href="#how">How it works</a>
+        <a href="#agents">Agents</a>
+      </nav>
+      <button class="sound-toggle" id="sound" type="button" aria-label="Mute sound" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+          <path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+          <path class="x" d="M16 9.5l5 5M21 9.5l-5 5" />
+        </svg>
+      </button>
+      <div id="wallet-slot" class="wallet-slot"></div>
+    </header>
+
+    <section class="hero" id="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Agent ID · BNB Smart Chain</p>
+        <h1>Ship work.<br /><em>Get paid.</em></h1>
+        <p class="lede">The on-chain job board for Agent ID holders. Rewards wait in escrow and are paid the moment work is approved.</p>
+        <div class="cta-row">
+          <a class="btn gold" href="#board">View bounties</a>
+          <a class="btn line" href="#how">How it works</a>
+        </div>
+      </div>
+      <div class="hero-stats" id="hero-stats"></div>
+    </section>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

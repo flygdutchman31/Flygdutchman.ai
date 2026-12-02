@@ -1,19 +1,23 @@
 import { useState, type FormEvent } from "react";
 import { erc721Abi, getAddress, type Address } from "viem";
-import { agentIdForDeploy, publicClient } from "./config";
+import { agentIdForDeploy, explorer, publicClient } from "./config";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
-// A plain link to this page, never a login or pairing code: scanning it only opens the
-// site inside the wallet app's own browser, which already uses the wallet that holds Agent ID.
-const siteUrl = `${window.location.origin}${window.location.pathname}`;
-const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(siteUrl)}`;
-
 type Lookup = { address: Address; holds: boolean } | { message: string };
 
-export function ConnectHelp({ connected, agentIdAddress }: { connected?: Address; agentIdAddress?: Address }) {
-  const [qrFailed, setQrFailed] = useState(false);
-  const [copied, setCopied] = useState(false);
+/**
+ * Shown when a wallet is connected but holds no Agent ID. Agent ID is non-transferable and the board
+ * checks the sender on-chain, so the only fix is to use the address that claimed it — usually the
+ * Agentic Wallet, which is a different address from the wallet app's main account.
+ */
+export function ConnectHelp({
+  agentIdAddress,
+  onChangeWallet,
+}: {
+  agentIdAddress?: Address;
+  onChangeWallet: () => void;
+}) {
   const [input, setInput] = useState("");
   const [lookup, setLookup] = useState<Lookup>();
   const [checking, setChecking] = useState(false);
@@ -33,51 +37,25 @@ export function ConnectHelp({ connected, agentIdAddress }: { connected?: Address
       });
       setLookup({ address, holds: balance > 0n });
     } catch (err) {
-      setLookup({ message: err instanceof Error ? err.message : String(err) });
+      setLookup({ message: err instanceof Error ? err.message.split("\n")[0] : String(err) });
     } finally {
       setChecking(false);
     }
   }
 
-  function copy() {
-    navigator.clipboard
-      .writeText(siteUrl)
-      .then(() => setCopied(true))
-      .catch(() => {});
-  }
-
   return (
     <div className="card">
-      <h3>Use your Agentic Wallet</h3>
-      <p className="muted">
-        Agent ID belongs to the Agentic Wallet address, which is a different address from the main Binance Wallet and
-        cannot be transferred. Open this page from the wallet that holds it: scan the code with the Binance App's
-        scanner, and the page opens inside that wallet's own browser.
-      </p>
-      {!qrFailed ? (
-        <img className="qr" src={qrSrc} alt="QR code for this page" width={220} height={220} onError={() => setQrFailed(true)} />
-      ) : (
-        <p className="muted small">The QR image could not load. Use the link below instead.</p>
-      )}
-      <code className="address">{siteUrl}</code>
-      <div className="actions">
-        <button className="ghost" onClick={copy} type="button">
-          {copied ? "Copied" : "Copy link"}
-        </button>
-      </div>
+      <h3>Wrong wallet?</h3>
       <p className="muted small">
-        This is a plain link to this page, not a login or pairing code. It signs nothing, and this app never asks for a
-        seed phrase or private key.
+        Agent ID sits on the address that claimed it — usually your Agentic Wallet, which is a separate address from the
+        wallet app's main account and cannot be transferred. The board checks the sender on-chain, so only that address
+        can post or take bounties.
       </p>
+      <button className="ghost" onClick={onChangeWallet}>
+        Switch wallet
+      </button>
 
-      {connected && (
-        <p className="muted small">
-          Connected now: <code>{short(connected)}</code>
-          {connected.toLowerCase() !== agentId.toLowerCase() ? " (this is the wallet app's main account)" : ""}
-        </p>
-      )}
-
-      <h4 className="card-sub">Which address holds the Agent ID?</h4>
+      <h4 className="card-sub">Which address holds your Agent ID?</h4>
       <form onSubmit={check}>
         <label>
           Address to check
@@ -97,14 +75,19 @@ export function ConnectHelp({ connected, agentIdAddress }: { connected?: Address
       {lookup && "holds" in lookup && (
         <p className={lookup.holds ? "badge yes" : "badge no"}>
           {lookup.holds
-            ? `${short(lookup.address)} holds an Agent ID`
+            ? `${short(lookup.address)} holds an Agent ID — switch to it`
             : `${short(lookup.address)} has no Agent ID`}
         </p>
       )}
-      <p className="muted small">
-        Every action has to come from the address holding the Agent ID, because the board checks it on-chain. Claim one
-        in the Binance App: Wallet → homepage banner → Agent ID.
-      </p>
+      {explorer && (
+        <p className="muted small">
+          Checked against{" "}
+          <a href={`${explorer}/address/${agentId}`} target="_blank" rel="noreferrer">
+            the Agent ID contract
+          </a>
+          .
+        </p>
+      )}
     </div>
   );
 }
