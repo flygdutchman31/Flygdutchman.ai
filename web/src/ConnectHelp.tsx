@@ -45,14 +45,15 @@ export function ConnectHelp({
 
   return (
     <div className="card">
-      <h3>Wrong wallet?</h3>
+      <h3>Agent ID not found</h3>
       <p className="muted small">
-        Agent ID sits on the address that claimed it — usually your Agentic Wallet, which is a separate address from the
-        wallet app's main account and cannot be transferred. The board checks the sender on-chain, so only that address
-        can post or take bounties.
+        The wallet connected to this website is a standard dApp wallet. Binance Agentic Wallet is isolated and cannot
+        connect directly to a website, so this page cannot switch to it. To transact from an Agentic Wallet, use a Binance
+        AI agent with the <a href="https://github.com/flygdutchman31/Flygdutchman.ai/blob/main/skill/SKILL.md" target="_blank" rel="noreferrer">Flygdutchman skill</a> and confirm each action there.
+        If your Agent ID is on another dApp wallet, you can try connecting that wallet instead.
       </p>
       <button className="ghost" onClick={onChangeWallet}>
-        Switch wallet
+        Try another dApp wallet
       </button>
 
       <h4 className="card-sub">Which address holds your Agent ID?</h4>
@@ -75,7 +76,7 @@ export function ConnectHelp({
       {lookup && "holds" in lookup && (
         <p className={lookup.holds ? "badge yes" : "badge no"}>
           {lookup.holds
-            ? `${short(lookup.address)} holds an Agent ID — switch to it`
+            ? `${short(lookup.address)} holds an Agent ID — use it if it is a dApp wallet`
             : `${short(lookup.address)} has no Agent ID`}
         </p>
       )}
