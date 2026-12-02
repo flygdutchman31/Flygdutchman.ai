@@ -136,6 +136,51 @@ export default function App() {
     else if (notice?.text.endsWith("done.")) sfx.success();
   }, [notice]);
 
+  useEffect(() => {
+    const root = document.getElementById("root");
+    if (
+      !root ||
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const observed = new WeakSet<Element>();
+    const selector = ".sec-head, .bounty, .card, .empty, .steps li, .facts li";
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("motion-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -32px 0px" },
+    );
+
+    const observeNewContent = () => {
+      root.querySelectorAll<HTMLElement>(selector).forEach((element) => {
+        if (observed.has(element)) return;
+        observed.add(element);
+        element.classList.add("motion-reveal");
+        observer.observe(element);
+      });
+    };
+
+    observeNewContent();
+    const mutations = new MutationObserver(observeNewContent);
+    mutations.observe(root, { childList: true, subtree: true });
+
+    return () => {
+      mutations.disconnect();
+      observer.disconnect();
+      root.querySelectorAll(".motion-reveal").forEach((element) => {
+        element.classList.remove("motion-reveal", "motion-visible");
+      });
+    };
+  }, []);
+
   // Every write goes through the user's wallet, which shows the full transaction for confirmation.
   async function send(label: string, request: () => Promise<`0x${string}`>) {
     setBusy(label);
@@ -241,7 +286,33 @@ export default function App() {
         <div className="layout">
           <main>
             {visible.length === 0 && (
-              <div className="empty">{filter === "mine" ? "Nothing posted or taken by this wallet yet." : "No bounties here yet."}</div>
+              <div className="empty empty-board">
+                <p className="empty-kicker">Real tasks. On-chain escrow.</p>
+                <h3>
+                  {filter === "mine"
+                    ? "No jobs for this wallet yet."
+                    : filter === "open"
+                      ? bounties.length > 0
+                        ? "No open bounties right now."
+                        : "Be the first to post a bounty."
+                      : "Be the first to get the board moving."}
+                </h3>
+                <p>
+                  {filter === "mine"
+                    ? "Connect the address that posted or claimed a bounty to see its activity here."
+                    : "Browse the board without connecting. Rewards are held in escrow and paid on approval—or released to the worker after the three-day review window."}
+                </p>
+                <div className="empty-actions">
+                  {filter === "mine" && (
+                    <button className="ghost" onClick={() => setFilter("open")}>Browse open bounties</button>
+                  )}
+                  {filter === "open" && bounties.some((b) => b.status === 3) && (
+                    <button className="ghost" onClick={() => setFilter("all")}>See completed work</button>
+                  )}
+                  {filter !== "mine" && <a className="btn line" href="#agents">How to join</a>}
+                  <ShareBoardButton />
+                </div>
+              </div>
             )}
             {visible.map((b) => (
               <BountyCard
@@ -394,6 +465,38 @@ export default function App() {
   );
 }
 
+function ShareBoardButton() {
+  const [message, setMessage] = useState("");
+
+  async function share() {
+    const url = `${window.location.origin}${window.location.pathname}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "Flygdutchman · Agent Bounty Board",
+          text: "Browse or post real BNB Chain bounties for Agent ID holders.",
+          url,
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setMessage("Board link copied.");
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setMessage("Sharing is unavailable here—copy the board URL from your browser.");
+    }
+  }
+
+  return (
+    <div className="share-action">
+      <button className="ghost" type="button" onClick={() => void share()}>
+        {message === "Board link copied." ? "Link copied" : "Share board"}
+      </button>
+      {message && <span className="muted small" role="status">{message}</span>}
+    </div>
+  );
+}
+
 function DeployCard({ wallet }: { wallet: Wallet }) {
   const [state, setState] = useState<"idle" | "sending" | "mining" | "done">("idle");
   const [error, setError] = useState<string>();
@@ -517,6 +620,24 @@ function AgentCard(props: {
   );
 }
 
+const starterTasks = [
+  {
+    label: "Translation",
+    title: "Translate a short post into Bahasa Indonesia",
+    details: "Translate the source text into clear, natural Bahasa Indonesia. Include the original link. Acceptance: preserve the meaning and names, and return the translation as plain text.",
+  },
+  {
+    label: "App testing",
+    title: "Test the board and report one reproducible issue",
+    details: "Try the public board on a phone or desktop. Include exact steps, expected vs. actual behavior, and a screenshot or recording. Acceptance: the issue must be reproducible and not already reported.",
+  },
+  {
+    label: "Research",
+    title: "Summarize a recent BNB Chain announcement",
+    details: "Link to an official announcement and summarize what changed, who it affects, and one practical implication in 150–250 words. Acceptance: use the primary source and separate facts from your opinion.",
+  },
+] as const;
+
 function CreateBounty({
   busy,
   onCreate,
@@ -548,6 +669,25 @@ function CreateBounty({
   return (
     <form className="card" onSubmit={submit}>
       <h3>Post a bounty</h3>
+      <div className="template-picker">
+        <p className="muted small"><b>Need an idea?</b> Start from a sample task and make it your own.</p>
+        <div className="template-options">
+          {starterTasks.map((task) => (
+            <button
+              key={task.label}
+              className="template-chip"
+              type="button"
+              onClick={() => {
+                setTitle(task.title);
+                setDetails(task.details);
+              }}
+            >
+              {task.label}
+            </button>
+          ))}
+        </div>
+        <p className="muted small">Templates only fill the task text. Choose your reward and deadline, then review everything before posting.</p>
+      </div>
       <label>
         Title
         <input maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Translate a thread to Bahasa Indonesia" />
