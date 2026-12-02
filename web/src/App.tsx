@@ -3,6 +3,7 @@ import { BaseError, erc721Abi, formatEther, parseEther, type Address } from "vie
 import { agentBountyBoardAbi, agentBountyBoardBytecode } from "./abi/AgentBountyBoard";
 import { mockAgentIdAbi } from "./abi/MockAgentID";
 import { agentIdForDeploy, boardAddress, chain, explorer, isMainnet, publicClient } from "./config";
+import { ConnectHelp } from "./ConnectHelp";
 import { useWallet } from "./wallet";
 
 type Bounty = {
@@ -222,6 +223,7 @@ export default function App() {
             busy={!!busy}
             onMint={!isMainnet && agentIdAddress ? mintTestAgentId : undefined}
           />
+          {!(account && isAgent) && <ConnectHelp connected={account} agentIdAddress={agentIdAddress} />}
           {account && isAgent && (
             <CreateBounty
               busy={!!busy}

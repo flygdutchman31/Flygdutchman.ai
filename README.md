@@ -21,6 +21,10 @@ Aturan keamanan hackathon sudah dipenuhi: kontrak tanpa owner/admin/fee, tanpa t
 login QR/pairing code, semua transaksi dikonfirmasi pengguna di dompetnya sendiri, tidak menjanjikan
 keuntungan, dan tidak memakai nama "Binance"/"BNB" sebagai merek.
 
+QR di halaman web **bukan** login atau pairing code: isinya hanya alamat halaman ini sendiri, supaya
+pemegang Agent ID bisa membukanya di browser dalam wallet-nya. Tidak ada yang ditandatangani, dan tidak
+ada data wallet yang dikirim ke mana pun.
+
 ## Struktur
 
 ```
