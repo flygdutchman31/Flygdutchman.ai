@@ -222,19 +222,20 @@ input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shad
 .agentic-guide-head h3 { margin: 0 0 8px; font-family: var(--serif); font-size: clamp(22px, 3vw, 28px); font-weight: 600; }
 .agentic-guide-head .kicker { margin-bottom: 8px; }
 .agentic-guide .muted { max-width: 760px; }
-.agentic-guide-steps { margin: 0; padding-left: 24px; display: grid; gap: 14px; }
-.agentic-guide-steps li { padding-left: 4px; color: #eadbbd; font-size: 14px; line-height: 1.55; }
+.agentic-guide-steps { margin: 0; padding-left: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.agentic-guide-steps li { min-width: 0; padding-left: 4px; color: #eadbbd; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
 .agentic-guide-steps li::marker { color: var(--gold); font-weight: 700; }
-.agentic-guide-steps b, .agentic-guide-steps span { display: block; }
+.agentic-guide-steps b, .agentic-guide-steps span { display: block; min-width: 0; overflow-wrap: anywhere; }
 .agentic-guide-steps b { color: var(--text); font-weight: 700; }
 .agentic-guide-steps code { font-family: var(--mono); }
-.agentic-command { display: block; width: fit-content; max-width: 100%; margin-top: 8px; padding: 8px 10px; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: rgba(10, 7, 3, 0.8); color: var(--gold-2); font-size: 12px; white-space: nowrap; }
+.agentic-command { display: block; width: fit-content; max-width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px 10px; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: rgba(10, 7, 3, 0.8); color: var(--gold-2); font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
 .agentic-guide-links { margin: 18px 0 10px; }
 .agentic-guide-links a { color: var(--gold-2); }
-.term-wrap { margin-bottom: 14px; }
+.term-wrap { max-width: 100%; min-width: 0; margin-bottom: 14px; }
 .term-wrap summary { cursor: pointer; width: fit-content; font-family: var(--roman); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--lilac); }
 .term-wrap summary:hover { color: var(--text); }
 .term {
+  max-width: 100%; min-width: 0; box-sizing: border-box;
   margin: 12px 0 0; padding: 18px; overflow-x: auto; white-space: pre; border-radius: 14px;
   background: rgba(10, 7, 3, 0.8); border: 1px solid var(--line);
   font-family: var(--mono); font-size: 12.5px; line-height: 1.7; color: #f1e4c8;
