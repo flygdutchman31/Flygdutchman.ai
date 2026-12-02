@@ -14,7 +14,7 @@ const BRANDS: { id: BrandId; name: string }[] = [
 type View =
   | { kind: "list" }
   | { kind: "connecting"; name: string; icon: React.ReactNode; retry: () => void; error?: string }
-  | { kind: "qr"; title: string; hint: string; value?: string; icon: React.ReactNode; error?: string };
+  | { kind: "qr"; title: string; hint: string; value?: string; link?: string; icon: React.ReactNode; error?: string };
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
@@ -29,9 +29,11 @@ function Qr({ value, icon }: { value?: string; icon: React.ReactNode }) {
     setSvg(undefined);
     if (!value) return;
     let live = true;
-    import("qrcode").then((q) =>
-      q.toString(value, { type: "svg", errorCorrectionLevel: "M", margin: 0, color: { dark: "#0b0b0d", light: "#ffffff" } }).then((s) => live && setSvg(s)),
-    );
+    import("qrcode")
+      .then((q) =>
+        q.toString(value, { type: "svg", errorCorrectionLevel: "M", margin: 0, color: { dark: "#0b0b0d", light: "#ffffff" } }).then((s) => live && setSvg(s)),
+      )
+      .catch(() => {});
     return () => {
       live = false;
     };
@@ -92,13 +94,18 @@ export function WalletModal({ wallet }: { wallet: Wallet }) {
     const icon = <BrandIcon id={id} />;
     const d = findBrand(id);
     if (d) return connectDetected(d, icon);
-    if (isMobile) {
-      window.location.href = openInAppLink(id);
-      setView({ kind: "connecting", name, icon, retry: () => (window.location.href = openInAppLink(id)) });
-      return;
-    }
     if (wcProjectId) return startWc(name, icon);
-    setView({ kind: "qr", title: name, hint: `Scan with your phone camera to open this board inside ${name}`, value: openInAppLink(id), icon });
+    // No pairing session: encode the wallet's own "open this page in the app" link, so the row
+    // always shows a QR instead of navigating on a phone to a page that opens nothing.
+    const link = openInAppLink(id);
+    setView({
+      kind: "qr",
+      title: name,
+      hint: `Scan with your phone camera to open this board inside ${name}, where its wallet is already connected.`,
+      value: link,
+      link,
+      icon,
+    });
   }
 
   const rows = (
@@ -122,7 +129,7 @@ export function WalletModal({ wallet }: { wallet: Wallet }) {
                 {b.name}
                 {b.id === "binance" && <small>Recommended for Agent ID</small>}
               </span>
-              <em className={`wm-tag ${installed ? "ok" : ""}`}>{installed ? "Installed" : isMobile ? "Open app" : wcProjectId ? "QR code" : "Scan"}</em>
+              <em className={`wm-tag ${installed ? "ok" : ""}`}>{installed ? "Installed" : wcProjectId ? "QR code" : "Scan"}</em>
             </button>
           </li>
         );
@@ -192,19 +199,28 @@ export function WalletModal({ wallet }: { wallet: Wallet }) {
 
         {view.kind === "qr" && (
           <div className="wm-qr-view">
-            <Qr value={view.value} icon={view.icon} />
             {view.error ? <p className="wm-err">{view.error}</p> : <p>{view.hint}</p>}
-            {view.value && (
-              <button
-                className="wm-secondary"
-                onClick={() => navigator.clipboard.writeText(view.value!).then(() => {
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1500);
-                })}
-              >
-                {copied ? "Copied" : "Copy link"}
-              </button>
-            )}
+            <Qr value={view.value} icon={view.icon} />
+            <div className="wm-qr-actions">
+              {view.link && (
+                <a className="wm-secondary" href={view.link}>
+                  Open in app
+                </a>
+              )}
+              {view.value && (
+                <button
+                  className="wm-secondary"
+                  onClick={() =>
+                    navigator.clipboard.writeText(view.value!).then(() => {
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 1500);
+                    })
+                  }
+                >
+                  {copied ? "Copied" : "Copy link"}
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
