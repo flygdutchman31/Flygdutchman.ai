@@ -127,7 +127,7 @@ export function WalletModal({ wallet }: { wallet: Wallet }) {
               <BrandIcon id={b.id} />
               <span>
                 {b.name}
-                {b.id === "binance" && <small>Recommended for Agent ID</small>}
+                {b.id === "binance" && <small>Regular dApp wallet, not Agentic Wallet</small>}
               </span>
               <em className={`wm-tag ${installed ? "ok" : ""}`}>{installed ? "Installed" : wcProjectId ? "QR code" : "Scan"}</em>
             </button>
@@ -169,7 +169,9 @@ export function WalletModal({ wallet }: { wallet: Wallet }) {
           <>
             {rows}
             <p className="wm-foot">
-              Connecting only shares your public address. This site never asks for your seed phrase, private key or token approvals.
+              Connecting shares only your public address from a standard dApp wallet. Binance Agentic Wallet is isolated and
+              cannot connect directly to websites; use a Binance AI agent with the <a href="https://github.com/flygdutchman31/Flygdutchman.ai/blob/main/skill/SKILL.md" target="_blank" rel="noreferrer">Flygdutchman skill</a> instead.
+              This site never asks for your seed phrase or private key.
             </p>
           </>
         )}

@@ -217,6 +217,20 @@ input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shad
 .facts li { font-size: 14.5px; line-height: 1.55; color: #eadbbd; }
 .facts b { display: block; margin-bottom: 4px; font-family: var(--serif); font-weight: 600; font-size: 21px; color: var(--text); }
 .agents-links { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 16px; font-weight: 600; font-size: 14px; }
+.agentic-guide { margin: 22px 0; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--line-strong); border-radius: var(--radius); background: rgba(18, 13, 6, 0.58); }
+.agentic-guide-head { margin-bottom: 18px; }
+.agentic-guide-head h3 { margin: 0 0 8px; font-family: var(--serif); font-size: clamp(22px, 3vw, 28px); font-weight: 600; }
+.agentic-guide-head .kicker { margin-bottom: 8px; }
+.agentic-guide .muted { max-width: 760px; }
+.agentic-guide-steps { margin: 0; padding-left: 24px; display: grid; gap: 14px; }
+.agentic-guide-steps li { padding-left: 4px; color: #eadbbd; font-size: 14px; line-height: 1.55; }
+.agentic-guide-steps li::marker { color: var(--gold); font-weight: 700; }
+.agentic-guide-steps b, .agentic-guide-steps span { display: block; }
+.agentic-guide-steps b { color: var(--text); font-weight: 700; }
+.agentic-guide-steps code { font-family: var(--mono); }
+.agentic-command { display: block; width: fit-content; max-width: 100%; margin-top: 8px; padding: 8px 10px; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: rgba(10, 7, 3, 0.8); color: var(--gold-2); font-size: 12px; white-space: nowrap; }
+.agentic-guide-links { margin: 18px 0 10px; }
+.agentic-guide-links a { color: var(--gold-2); }
 .term-wrap { margin-bottom: 14px; }
 .term-wrap summary { cursor: pointer; width: fit-content; font-family: var(--roman); font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--lilac); }
 .term-wrap summary:hover { color: var(--text); }
@@ -313,6 +327,7 @@ footer > .muted { grid-column: 1 / -1; font-size: 12.5px; }
 }
 .wm-tag.ok { color: var(--ok); background: rgba(166, 232, 194, 0.12); }
 .wm-foot { margin: 14px 4px 2px; font-size: 12px; line-height: 1.5; color: var(--muted); text-align: center; }
+.wm-foot a { color: var(--gold); }
 .wm-secondary {
   display: inline-flex; justify-content: center; align-items: center; gap: 6px;
   background: var(--panel-2); color: var(--text); border: 0; border-radius: 14px;
